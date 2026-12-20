@@ -9,14 +9,17 @@ import java.util.zip.CRC32
 import java.util.zip.Deflater
 
 /**
- * Aligned APK ZIP builder + pure-Kotlin APK Signature Scheme v2 signer (AOSP spec).
+ * Aligned APK ZIP builder + pure-Kotlin APK Signature Scheme v2 & v3 signer (AOSP spec).
  * Guarantees 4-byte alignment for uncompressed entries (required for resources.arsc on Android 11+)
- * and produces APKs verified by Google's official apksigner.
+ * and signs with BOTH v2 (Android 7+) and v3 (Android 9+) schemes verified by apksigner.
  */
 object ApkV2Signer {
   private const val CHUNK_SIZE_BYTES = 1024 * 1024 // 1 MiB
   private const val SIG_RSA_PKCS1_V15_SHA256 = 0x0103
   private const val APK_SIG_SCHEME_V2_BLOCK_ID = 0x7109871a
+  private const val APK_SIG_SCHEME_V3_BLOCK_ID = 0xf05368c0.toInt()
+  private const val V3_MIN_SDK = 28
+  private const val V3_MAX_SDK = Int.MAX_VALUE
   private val APK_SIG_BLOCK_MAGIC = "APK Sig Block 42".toByteArray(Charsets.US_ASCII)
 
   data class Entry(
@@ -36,16 +39,10 @@ object ApkV2Signer {
     for (entry in entries) {
       val nameBytes = entry.name.toByteArray(Charsets.UTF_8)
       val crc = CRC32().apply { update(entry.data) }.value
-      val compressedData =
-        if (entry.stored) {
-          entry.data
-        } else {
-          deflateRaw(entry.data)
-        }
+      val compressedData = if (entry.stored) entry.data else deflateRaw(entry.data)
       val method = if (entry.stored) 0 else 8
       val localOffset = section1.size()
 
-      // Calculate extra field padding to align STORED entry data to 4-byte boundary
       val headerBaseLen = 30 + nameBytes.size
       val extraLen =
         if (entry.stored) {
@@ -56,12 +53,12 @@ object ApkV2Signer {
         }
 
       val lfh = ByteBuffer.allocate(30).order(ByteOrder.LITTLE_ENDIAN)
-      lfh.putInt(0x04034b50) // Local file header signature
-      lfh.putShort(20) // Version needed
-      lfh.putShort(0) // General purpose bit flag
+      lfh.putInt(0x04034b50)
+      lfh.putShort(20)
+      lfh.putShort(0)
       lfh.putShort(method.toShort())
-      lfh.putShort(0) // Mod time
-      lfh.putShort(0x5421) // Mod date (stable)
+      lfh.putShort(0)
+      lfh.putShort(0x5421)
       lfh.putInt(crc.toInt())
       lfh.putInt(compressedData.size)
       lfh.putInt(entry.data.size)
@@ -92,78 +89,103 @@ object ApkV2Signer {
     val cdOut = ByteArrayOutputStream()
     for (rec in cdEntries) {
       val cdfh = ByteBuffer.allocate(46).order(ByteOrder.LITTLE_ENDIAN)
-      cdfh.putInt(0x02014b50) // Central directory header signature
-      cdfh.putShort(20) // Version made by
-      cdfh.putShort(20) // Version needed
-      cdfh.putShort(0) // General purpose bit flag
+      cdfh.putInt(0x02014b50)
+      cdfh.putShort(20)
+      cdfh.putShort(20)
+      cdfh.putShort(0)
       cdfh.putShort(rec.method.toShort())
-      cdfh.putShort(0) // Mod time
-      cdfh.putShort(0x5421) // Mod date
+      cdfh.putShort(0)
+      cdfh.putShort(0x5421)
       cdfh.putInt(rec.crc.toInt())
       cdfh.putInt(rec.compressedSize)
       cdfh.putInt(rec.uncompressedSize)
       cdfh.putShort(rec.nameBytes.size.toShort())
-      cdfh.putShort(0) // Extra len
-      cdfh.putShort(0) // Comment len
-      cdfh.putShort(0) // Disk start
-      cdfh.putShort(0) // Internal attrs
-      cdfh.putInt(0) // External attrs
+      cdfh.putShort(0)
+      cdfh.putShort(0)
+      cdfh.putShort(0)
+      cdfh.putShort(0)
+      cdfh.putInt(0)
       cdfh.putInt(rec.localHeaderOffset)
       cdOut.write(cdfh.array())
       cdOut.write(rec.nameBytes)
     }
     val cdBytes = cdOut.toByteArray()
 
-    // 3. Build EOCD (with cdOffset pointing to start of APK Signing Block for digest computation)
+    // 3. Build EOCD pointing cdOffset to APK Signing Block start for digest computation
     val eocdForDigest = buildEocd(cdEntries.size, cdBytes.size, cdOffset)
 
-    // 4. Compute APK v2 content digest over [section1, cdBytes, eocdForDigest]
+    // 4. Compute shared APK v2/v3 chunked SHA-256 content digest
     val rootDigest = computeChunkedSha256(listOf(section1Bytes, cdBytes, eocdForDigest))
-
-    // 5. Assemble v2 signer block
     val digestPair = lengthPrefixed(u32Le(SIG_RSA_PKCS1_V15_SHA256) + lengthPrefixed(rootDigest))
     val digestsSeq = lengthPrefixed(digestPair)
     val certsSeq = lengthPrefixed(lengthPrefixed(identity.certificateDer))
-    val additionalAttrs = lengthPrefixed(ByteArray(0))
-    val signedData = digestsSeq + certsSeq + additionalAttrs
-
-    val sig = Signature.getInstance("SHA256withRSA")
-    sig.initSign(identity.privateKey)
-    sig.update(signedData)
-    val signatureBytes = sig.sign()
-
-    val sigPair = lengthPrefixed(u32Le(SIG_RSA_PKCS1_V15_SHA256) + lengthPrefixed(signatureBytes))
-    val signaturesSeq = lengthPrefixed(sigPair)
     val pubKeySpki = identity.publicKey.encoded
 
-    val signerBytes = lengthPrefixed(signedData) + signaturesSeq + lengthPrefixed(pubKeySpki)
-    val v2Value = lengthPrefixed(lengthPrefixed(signerBytes))
+    // 5. Build APK Signature Scheme v2 value
+    val v2SignedData = digestsSeq + certsSeq + lengthPrefixed(ByteArray(0))
+    val v2Signature = signRsaSha256(v2SignedData, identity)
+    val v2SignaturesSeq = lengthPrefixed(lengthPrefixed(u32Le(SIG_RSA_PKCS1_V15_SHA256) + lengthPrefixed(v2Signature)))
+    val v2Signer = lengthPrefixed(v2SignedData) + v2SignaturesSeq + lengthPrefixed(pubKeySpki)
+    val v2Value = lengthPrefixed(lengthPrefixed(v2Signer))
 
-    // 6. Wrap into APK Signing Block
-    val idValuePairLen = 4L + v2Value.size.toLong() // id(4) + value
-    val pairsSize = 8L + idValuePairLen
-    val blockSizeField = pairsSize + 8L + APK_SIG_BLOCK_MAGIC.size.toLong() // size_2 + magic
+    // 6. Build APK Signature Scheme v3 value
+    val v3SignedData =
+      digestsSeq +
+        certsSeq +
+        u32Le(V3_MIN_SDK) +
+        u32Le(V3_MAX_SDK) +
+        lengthPrefixed(ByteArray(0))
+    val v3Signature = signRsaSha256(v3SignedData, identity)
+    val v3SignaturesSeq = lengthPrefixed(lengthPrefixed(u32Le(SIG_RSA_PKCS1_V15_SHA256) + lengthPrefixed(v3Signature)))
+    val v3Signer =
+      lengthPrefixed(v3SignedData) +
+        u32Le(V3_MIN_SDK) +
+        u32Le(V3_MAX_SDK) +
+        v3SignaturesSeq +
+        lengthPrefixed(pubKeySpki)
+    val v3Value = lengthPrefixed(lengthPrefixed(v3Signer))
+
+    // 7. Wrap both v2 and v3 pairs into APK Signing Block
+    val v2Pair = idValuePair(APK_SIG_SCHEME_V2_BLOCK_ID, v2Value)
+    val v3Pair = idValuePair(APK_SIG_SCHEME_V3_BLOCK_ID, v3Value)
+    val pairsBytes = v2Pair + v3Pair
+    val blockSizeField = pairsBytes.size.toLong() + 8L + APK_SIG_BLOCK_MAGIC.size.toLong()
 
     val signingBlock = ByteBuffer.allocate((8L + blockSizeField).toInt()).order(ByteOrder.LITTLE_ENDIAN)
     signingBlock.putLong(blockSizeField)
-    signingBlock.putLong(idValuePairLen)
-    signingBlock.putInt(APK_SIG_SCHEME_V2_BLOCK_ID)
-    signingBlock.put(v2Value)
+    signingBlock.put(pairsBytes)
     signingBlock.putLong(blockSizeField)
     signingBlock.put(APK_SIG_BLOCK_MAGIC)
     val signingBlockBytes = signingBlock.array()
 
-    // 7. Write final EOCD with shifted cdOffset
+    // 8. Final EOCD with shifted cdOffset
     val finalEocd = buildEocd(cdEntries.size, cdBytes.size, cdOffset + signingBlockBytes.size)
 
-    val finalOut = ByteArrayOutputStream(
-      section1Bytes.size + signingBlockBytes.size + cdBytes.size + finalEocd.size
-    )
+    val finalOut =
+      ByteArrayOutputStream(
+        section1Bytes.size + signingBlockBytes.size + cdBytes.size + finalEocd.size
+      )
     finalOut.write(section1Bytes)
     finalOut.write(signingBlockBytes)
     finalOut.write(cdBytes)
     finalOut.write(finalEocd)
     return finalOut.toByteArray()
+  }
+
+  private fun idValuePair(id: Int, value: ByteArray): ByteArray {
+    val pairLen = 4L + value.size.toLong()
+    val buf = ByteBuffer.allocate(8 + 4 + value.size).order(ByteOrder.LITTLE_ENDIAN)
+    buf.putLong(pairLen)
+    buf.putInt(id)
+    buf.put(value)
+    return buf.array()
+  }
+
+  private fun signRsaSha256(data: ByteArray, identity: SigningIdentity): ByteArray {
+    val sig = Signature.getInstance("SHA256withRSA")
+    sig.initSign(identity.privateKey)
+    sig.update(data)
+    return sig.sign()
   }
 
   private fun computeChunkedSha256(sections: List<ByteArray>): ByteArray {
@@ -198,13 +220,13 @@ object ApkV2Signer {
   private fun buildEocd(entryCount: Int, cdSize: Int, cdOffset: Int): ByteArray {
     val buf = ByteBuffer.allocate(22).order(ByteOrder.LITTLE_ENDIAN)
     buf.putInt(0x06054b50)
-    buf.putShort(0) // Disk number
-    buf.putShort(0) // Disk with CD
+    buf.putShort(0)
+    buf.putShort(0)
     buf.putShort(entryCount.toShort())
     buf.putShort(entryCount.toShort())
     buf.putInt(cdSize)
     buf.putInt(cdOffset)
-    buf.putShort(0) // Comment length
+    buf.putShort(0)
     return buf.array()
   }
 
