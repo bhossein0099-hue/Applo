@@ -69,7 +69,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
-import com.example.data.AndroidProjectZipGenerator
+import com.example.data.ApkBuilder
 import com.example.data.AppThemeSwatch
 import com.example.ui.theme.SiteToAppThemeTokens
 
@@ -159,7 +159,7 @@ fun IdentityCard(
               }
               hasName -> {
                 Text(
-                  text = AndroidProjectZipGenerator.firstDisplayLetter(appName),
+                  text = ApkBuilder.firstDisplayLetter(appName),
                   style =
                     MaterialTheme.typography.headlineSmall.copy(
                       fontSize = 28.sp,

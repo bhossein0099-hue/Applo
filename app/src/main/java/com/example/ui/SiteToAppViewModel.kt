@@ -8,7 +8,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.R
-import com.example.data.AndroidProjectZipGenerator
+import com.example.data.ApkBuilder
 import com.example.data.AppThemeSwatch
 import com.example.data.BuildArtifact
 import com.example.data.BuildConfigInput
@@ -46,7 +46,6 @@ data class BuilderUiState(
   val buildProgress: Float = 0f,
   @param:StringRes val buildStepRes: Int? = null,
   val artifact: BuildArtifact? = null,
-  val isGuideSheetVisible: Boolean = false,
 )
 
 sealed interface UiMessage {
@@ -55,7 +54,7 @@ sealed interface UiMessage {
 
 class SiteToAppViewModel(application: Application) : AndroidViewModel(application) {
   private val preferencesRepo = PreferencesRepository(application.applicationContext)
-  private val zipGenerator = AndroidProjectZipGenerator(application.applicationContext)
+  private val apkBuilder = ApkBuilder(application.applicationContext)
 
   private val _uiState = MutableStateFlow(BuilderUiState())
   val uiState: StateFlow<BuilderUiState> = _uiState.asStateFlow()
@@ -101,7 +100,7 @@ class SiteToAppViewModel(application: Application) : AndroidViewModel(applicatio
 
   fun onIconPicked(uri: Uri) {
     viewModelScope.launch(Dispatchers.IO) {
-      val bitmap = zipGenerator.decodePickedIcon(uri)
+      val bitmap = apkBuilder.decodePickedIcon(uri)
       if (bitmap != null) {
         _uiState.update { it.copy(customIconBitmap = bitmap) }
       } else {
@@ -134,11 +133,7 @@ class SiteToAppViewModel(application: Application) : AndroidViewModel(applicatio
     _uiState.update { it.copy(orientation = orientation) }
   }
 
-  fun setGuideSheetVisible(visible: Boolean) {
-    _uiState.update { it.copy(isGuideSheetVisible = visible) }
-  }
-
-  fun buildAppProject() {
+  fun buildAppApk() {
     val snapshot = _uiState.value
     if (snapshot.isBuilding) return
 
@@ -187,7 +182,7 @@ class SiteToAppViewModel(application: Application) : AndroidViewModel(applicatio
             identity = identity,
           )
         val artifact =
-          zipGenerator.generateProjectZip(
+          apkBuilder.buildApk(
             config = input,
             customIconBitmap = snapshot.customIconBitmap,
           ) { progress, stepRes ->
@@ -207,7 +202,7 @@ class SiteToAppViewModel(application: Application) : AndroidViewModel(applicatio
           )
         }
       } catch (e: Exception) {
-        Log.e(TAG, "Project build failed", e)
+        Log.e(TAG, "APK build failed", e)
         _uiState.update {
           it.copy(
             isBuilding = false,
@@ -235,7 +230,7 @@ class SiteToAppViewModel(application: Application) : AndroidViewModel(applicatio
               }
             } != null
           } catch (e: Exception) {
-            Log.e(TAG, "Saving ZIP failed", e)
+            Log.e(TAG, "Saving APK failed", e)
             false
           }
         }

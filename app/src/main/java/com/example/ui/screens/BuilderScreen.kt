@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,11 +32,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -51,7 +48,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -71,7 +67,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.ui.SiteToAppViewModel
@@ -80,7 +75,6 @@ import com.example.ui.components.AdvancedSettingsSection
 import com.example.ui.components.IdentityCard
 import com.example.ui.components.SiteToAppLogo
 import com.example.ui.theme.SiteToAppThemeTokens
-import java.io.File
 
 @Composable
 fun BuilderScreen(viewModel: SiteToAppViewModel) {
@@ -98,9 +92,9 @@ fun BuilderScreen(viewModel: SiteToAppViewModel) {
       }
     }
 
-  val saveDocumentLauncher =
+  val saveApkLauncher =
     rememberLauncherForActivityResult(
-      contract = ActivityResultContracts.CreateDocument("application/zip"),
+      contract = ActivityResultContracts.CreateDocument("application/vnd.android.package-archive"),
     ) { uri ->
       if (uri != null) {
         viewModel.saveArtifactToUri(uri)
@@ -115,7 +109,6 @@ fun BuilderScreen(viewModel: SiteToAppViewModel) {
     }
   }
 
-  val shareChooserTitle = stringResource(R.string.share_chooser_title)
   val animatedProgress by
     animateFloatAsState(
       targetValue = state.buildProgress,
@@ -232,11 +225,11 @@ fun BuilderScreen(viewModel: SiteToAppViewModel) {
           onSwatchSelected = viewModel::onSwatchSelected,
           onUrlDone = {
             focusManager.clearFocus()
-            viewModel.buildAppProject()
+            viewModel.buildAppApk()
           },
         )
 
-        // Collapsible advanced settings + Build CTA + Ready section
+        // Collapsible advanced settings + Build CTA + Ready APK section
         Column(
           modifier = Modifier.fillMaxWidth(),
           verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -258,7 +251,7 @@ fun BuilderScreen(viewModel: SiteToAppViewModel) {
           Button(
             onClick = {
               focusManager.clearFocus()
-              viewModel.buildAppProject()
+              viewModel.buildAppApk()
             },
             enabled = !state.isBuilding,
             shape = RoundedCornerShape(20.dp),
@@ -287,7 +280,7 @@ fun BuilderScreen(viewModel: SiteToAppViewModel) {
             )
           }
 
-          // Progress bar while building
+          // Progress bar while building APK
           AnimatedVisibility(
             visible = state.isBuilding,
             enter = fadeIn(spring()) + expandVertically(spring()),
@@ -316,7 +309,7 @@ fun BuilderScreen(viewModel: SiteToAppViewModel) {
             }
           }
 
-          // Ready / Download section after build completes
+          // Ready APK section (ONLY the APK file — nothing else)
           val artifact = state.artifact
           AnimatedVisibility(
             visible = artifact != null && !state.isBuilding,
@@ -338,7 +331,7 @@ fun BuilderScreen(viewModel: SiteToAppViewModel) {
                 )
 
                 OutlinedButton(
-                  onClick = { saveDocumentLauncher.launch(artifact.fileName) },
+                  onClick = { saveApkLauncher.launch(artifact.fileName) },
                   shape = RoundedCornerShape(18.dp),
                   border = BorderStroke(1.2.dp, SiteToAppThemeTokens.colors.goldAccent),
                   modifier =
@@ -356,67 +349,6 @@ fun BuilderScreen(viewModel: SiteToAppViewModel) {
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                   )
-                }
-
-                Row(
-                  modifier = Modifier.fillMaxWidth(),
-                  horizontalArrangement = Arrangement.SpaceEvenly,
-                  verticalAlignment = Alignment.CenterVertically,
-                ) {
-                  TextButton(
-                    onClick = {
-                      val file = File(artifact.absolutePath)
-                      if (file.exists()) {
-                        val contentUri =
-                          FileProvider.getUriForFile(
-                            context,
-                            "${context.packageName}.fileprovider",
-                            file,
-                          )
-                        val shareIntent =
-                          Intent(Intent.ACTION_SEND).apply {
-                            type = "application/zip"
-                            putExtra(Intent.EXTRA_STREAM, contentUri)
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                          }
-                        context.startActivity(
-                          Intent.createChooser(shareIntent, shareChooserTitle)
-                        )
-                      }
-                    },
-                    modifier = Modifier.testTag("share_package_button"),
-                  ) {
-                    Icon(
-                      imageVector = Icons.Outlined.Share,
-                      contentDescription = null,
-                      tint = SiteToAppThemeTokens.colors.mutedText,
-                      modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                      text = stringResource(R.string.btn_share_package),
-                      style = MaterialTheme.typography.labelMedium,
-                      color = SiteToAppThemeTokens.colors.mutedText,
-                    )
-                  }
-
-                  TextButton(
-                    onClick = { viewModel.setGuideSheetVisible(true) },
-                    modifier = Modifier.testTag("build_guide_button"),
-                  ) {
-                    Icon(
-                      imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
-                      contentDescription = null,
-                      tint = SiteToAppThemeTokens.colors.mutedText,
-                      modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                      text = stringResource(R.string.btn_build_guide),
-                      style = MaterialTheme.typography.labelMedium,
-                      color = SiteToAppThemeTokens.colors.mutedText,
-                    )
-                  }
                 }
               }
             }
@@ -444,9 +376,5 @@ fun BuilderScreen(viewModel: SiteToAppViewModel) {
         }
       }
     }
-  }
-
-  if (state.isGuideSheetVisible) {
-    GuideBottomSheet(onDismiss = { viewModel.setGuideSheetVisible(false) })
   }
 }

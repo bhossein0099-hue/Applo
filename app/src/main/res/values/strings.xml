@@ -39,20 +39,18 @@
 
     <string name="btn_build_app">ساخت اپ</string>
     <string name="btn_building">در حال ساخت…</string>
-    <string name="build_step_prepare">در حال آماده‌سازی ساختار پروژه…</string>
-    <string name="build_step_icons">در حال تولید آیکون‌ها و منابع…</string>
-    <string name="build_step_code">در حال نوشتن کد کاتلین و فونت وزیرمتن…</string>
-    <string name="build_step_zip">در حال فشرده‌سازی فایل پروژه…</string>
+    <string name="build_step_prepare">در حال آماده‌سازی فایل نصب…</string>
+    <string name="build_step_icons">در حال ساخت آیکون و منابع اپ…</string>
+    <string name="build_step_code">در حال تنظیم آدرس سایت و نام اپ…</string>
+    <string name="build_step_sign">در حال امضای دیجیتال فایل APK…</string>
 
     <string name="build_ready_format">آماده است • %d کیلوبایت</string>
     <string name="btn_save_package">ذخیرهٔ فایل نصب</string>
-    <string name="btn_share_package">اشتراک‌گذاری</string>
-    <string name="btn_build_guide">راهنمای تبدیل به APK</string>
 
-    <string name="saved_success">فایل پروژه با موفقیت ذخیره شد.</string>
-    <string name="saved_error">ذخیرهٔ فایل ناموفق بود. دوباره تلاش کنید.</string>
+    <string name="saved_success">فایل APK با موفقیت ذخیره شد.</string>
+    <string name="saved_error">ذخیرهٔ فایل APK ناموفق بود. دوباره تلاش کنید.</string>
     <string name="icon_error">خواندن تصویر انتخاب‌شده ممکن نشد.</string>
-    <string name="build_error">خطا در ساخت پروژه رخ داد. دوباره تلاش کنید.</string>
+    <string name="build_error">خطا در ساخت فایل APK رخ داد. دوباره تلاش کنید.</string>
 
     <string name="footer_internet_required">برای نمایش محتوای سایت اینترنت لازم است</string>
     <string name="footer_keep_data">برای آپدیت اپ‌های خروجی، داده‌های این برنامه را پاک نکنید</string>
