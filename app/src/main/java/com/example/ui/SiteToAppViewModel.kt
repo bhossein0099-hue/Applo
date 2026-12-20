@@ -40,7 +40,7 @@ data class BuilderUiState(
   val isSettingsExpanded: Boolean = false,
   val fullscreen: Boolean = false,
   val pullToRefresh: Boolean = true,
-  val allowExternalLinks: Boolean = true,
+  val allowExternalLinks: Boolean = false,
   val orientation: ScreenOrientation = ScreenOrientation.PORTRAIT,
   val isBuilding: Boolean = false,
   val buildProgress: Float = 0f,

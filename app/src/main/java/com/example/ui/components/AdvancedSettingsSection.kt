@@ -61,16 +61,21 @@ fun AdvancedSettingsSection(
   ) {
     OutlinedButton(
       onClick = onToggleExpanded,
-      shape = RoundedCornerShape(18.dp),
+      shape = RoundedCornerShape(20.dp),
       border = BorderStroke(1.dp, SiteToAppThemeTokens.colors.cardBorder),
-      modifier = Modifier.fillMaxWidth().height(50.dp).testTag("more_settings_button"),
+      colors =
+        androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+          containerColor = MaterialTheme.colorScheme.surface,
+          contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+      modifier = Modifier.fillMaxWidth().height(54.dp).testTag("more_settings_button"),
     ) {
       Text(
         text =
           stringResource(
             if (expanded) R.string.btn_more_settings_open else R.string.btn_more_settings_closed
           ),
-        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
         color = MaterialTheme.colorScheme.onSurface,
       )
     }

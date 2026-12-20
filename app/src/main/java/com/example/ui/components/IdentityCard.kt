@@ -3,8 +3,6 @@ package com.example.ui.components
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -27,14 +25,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -92,7 +89,7 @@ fun IdentityCard(
   val animatedSwatchColor by
     animateColorAsState(
       targetValue = selectedSwatch.color,
-      animationSpec = tween(durationMillis = 260),
+      animationSpec = tween(durationMillis = 240),
       label = "swatchColor",
     )
 
@@ -102,13 +99,13 @@ fun IdentityCard(
     color = MaterialTheme.colorScheme.surface,
     border = BorderStroke(1.dp, SiteToAppThemeTokens.colors.cardBorder),
     tonalElevation = 0.dp,
-    shadowElevation = 2.dp,
+    shadowElevation = 1.dp,
   ) {
     Column(
-      modifier = Modifier.fillMaxWidth().padding(22.dp),
-      verticalArrangement = Arrangement.spacedBy(18.dp),
+      modifier = Modifier.fillMaxWidth().padding(20.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-      // Header Row: Right side title/subtitle, Left side 64dp icon preview
+      // Header Row: Right = Title/Subtitle, Left = 64dp rounded icon preview
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -117,7 +114,7 @@ fun IdentityCard(
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
           Text(
             text = stringResource(R.string.card_identity_title),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
             color = MaterialTheme.colorScheme.onSurface,
           )
           Spacer(modifier = Modifier.height(2.dp))
@@ -128,7 +125,6 @@ fun IdentityCard(
           )
         }
 
-        // 64dp Icon Preview
         val previewDesc = stringResource(R.string.cd_icon_preview)
         Box(
           modifier =
@@ -136,15 +132,14 @@ fun IdentityCard(
               .size(64.dp)
               .clip(RoundedCornerShape(18.dp))
               .background(animatedSwatchColor)
-              .border(1.dp, Color.Black.copy(alpha = 0.08f), RoundedCornerShape(18.dp))
               .semantics { contentDescription = previewDesc },
           contentAlignment = Alignment.Center,
         ) {
           AnimatedContent(
             targetState = Pair(customIconBitmap, appName.trim().isNotEmpty()),
             transitionSpec = {
-              (fadeIn(tween(180)) + scaleIn(tween(180), initialScale = 0.9f))
-                .togetherWith(fadeOut(tween(150)) + scaleOut(tween(150), targetScale = 0.9f))
+              (fadeIn(tween(160)) + scaleIn(tween(160), initialScale = 0.92f))
+                .togetherWith(fadeOut(tween(140)) + scaleOut(tween(140), targetScale = 0.92f))
             },
             label = "iconPreview",
           ) { (bitmap, hasName) ->
@@ -169,7 +164,7 @@ fun IdentityCard(
                 )
               }
               else -> {
-                MiniAppGlyph(modifier = Modifier.size(34.dp), tint = Color.White)
+                MiniAppGlyph(modifier = Modifier.size(32.dp), tint = Color.White)
               }
             }
           }
@@ -181,7 +176,7 @@ fun IdentityCard(
         Text(
           text = stringResource(R.string.label_app_name),
           style = MaterialTheme.typography.labelMedium,
-          color = MaterialTheme.colorScheme.onSurface,
+          color = SiteToAppThemeTokens.colors.mutedText,
         )
         OutlinedTextField(
           value = appName,
@@ -190,7 +185,7 @@ fun IdentityCard(
             Text(
               text = stringResource(R.string.placeholder_app_name),
               style = MaterialTheme.typography.bodyLarge,
-              color = SiteToAppThemeTokens.colors.mutedText.copy(alpha = 0.72f),
+              color = SiteToAppThemeTokens.colors.mutedText.copy(alpha = 0.65f),
             )
           },
           singleLine = true,
@@ -204,19 +199,19 @@ fun IdentityCard(
                 )
               }
             },
-          shape = RoundedCornerShape(16.dp),
+          shape = RoundedCornerShape(18.dp),
           colors = fieldColors(),
           keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
           modifier = Modifier.fillMaxWidth().testTag("app_name_input"),
         )
       }
 
-      // Field: Website URL (LTR for natural editing)
+      // Field: Website URL (LTR input)
       Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
           text = stringResource(R.string.label_site_url),
           style = MaterialTheme.typography.labelMedium,
-          color = MaterialTheme.colorScheme.onSurface,
+          color = SiteToAppThemeTokens.colors.mutedText,
         )
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
           OutlinedTextField(
@@ -226,7 +221,7 @@ fun IdentityCard(
               Text(
                 text = stringResource(R.string.placeholder_site_url),
                 style = MaterialTheme.typography.bodyLarge,
-                color = SiteToAppThemeTokens.colors.mutedText.copy(alpha = 0.72f),
+                color = SiteToAppThemeTokens.colors.mutedText.copy(alpha = 0.65f),
               )
             },
             textStyle = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.Start),
@@ -244,7 +239,7 @@ fun IdentityCard(
                   }
                 }
               },
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(18.dp),
             colors = fieldColors(),
             keyboardOptions =
               KeyboardOptions(
@@ -257,7 +252,7 @@ fun IdentityCard(
         }
       }
 
-      // Outlined button: Pick Icon (+ optional reset)
+      // Clean full-width outlined button: Pick Icon (no icon clutter, matches reference)
       Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -265,27 +260,25 @@ fun IdentityCard(
       ) {
         OutlinedButton(
           onClick = onPickIconClick,
-          shape = RoundedCornerShape(16.dp),
+          shape = RoundedCornerShape(18.dp),
           border = BorderStroke(1.dp, SiteToAppThemeTokens.colors.cardBorder),
-          modifier = Modifier.weight(1f).height(50.dp).testTag("pick_icon_button"),
+          colors =
+            ButtonDefaults.outlinedButtonColors(
+              containerColor = MaterialTheme.colorScheme.surface,
+              contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+          modifier = Modifier.weight(1f).height(52.dp).testTag("pick_icon_button"),
         ) {
-          Icon(
-            imageVector = Icons.Outlined.Image,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(18.dp),
-          )
-          Spacer(modifier = Modifier.width(8.dp))
           Text(
             text = stringResource(R.string.btn_choose_icon),
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.onSurface,
           )
         }
 
         if (customIconBitmap != null) {
           Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(18.dp),
             color = SiteToAppThemeTokens.colors.subtleSurface,
             border = BorderStroke(1.dp, SiteToAppThemeTokens.colors.cardBorder),
           ) {
@@ -304,12 +297,12 @@ fun IdentityCard(
         }
       }
 
-      // Color Swatches
+      // Color Swatches — 4 full-width equal rounded rectangles matching reference video
       Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
           text = stringResource(R.string.label_output_color),
           style = MaterialTheme.typography.labelMedium,
-          color = MaterialTheme.colorScheme.onSurface,
+          color = SiteToAppThemeTokens.colors.mutedText,
         )
         Row(
           modifier = Modifier.fillMaxWidth(),
@@ -317,10 +310,11 @@ fun IdentityCard(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           AppThemeSwatch.entries.forEach { swatch ->
-            ColorSwatchItem(
+            FullWidthColorSwatch(
               swatch = swatch,
               isSelected = swatch == selectedSwatch,
               onClick = { onSwatchSelected(swatch) },
+              modifier = Modifier.weight(1f),
             )
           }
         }
@@ -330,17 +324,12 @@ fun IdentityCard(
 }
 
 @Composable
-private fun ColorSwatchItem(
+private fun FullWidthColorSwatch(
   swatch: AppThemeSwatch,
   isSelected: Boolean,
   onClick: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
-  val ringWidth by
-    animateDpAsState(
-      targetValue = if (isSelected) 2.dp else 0.dp,
-      animationSpec = spring(dampingRatio = 0.7f, stiffness = 450f),
-      label = "ringWidth",
-    )
   val desc =
     if (isSelected) {
       "${stringResource(swatch.labelRes)}، ${stringResource(R.string.cd_selected)}"
@@ -350,14 +339,15 @@ private fun ColorSwatchItem(
 
   Box(
     modifier =
-      Modifier
-        .size(48.dp)
+      modifier
+        .height(52.dp)
         .clip(RoundedCornerShape(16.dp))
+        .background(swatch.color)
         .then(
-          if (ringWidth > 0.dp) {
+          if (isSelected) {
             Modifier.border(
-              width = ringWidth,
-              color = SiteToAppThemeTokens.colors.swatchRing,
+              width = 1.5.dp,
+              color = Color.White.copy(alpha = 0.25f),
               shape = RoundedCornerShape(16.dp),
             )
           } else {
@@ -366,7 +356,7 @@ private fun ColorSwatchItem(
         )
         .clickable(
           interactionSource = remember { MutableInteractionSource() },
-          indication = ripple(bounded = true),
+          indication = ripple(bounded = true, color = Color.White),
           role = Role.RadioButton,
           onClick = onClick,
         )
@@ -377,22 +367,13 @@ private fun ColorSwatchItem(
         .testTag("swatch_${swatch.name.lowercase()}"),
     contentAlignment = Alignment.Center,
   ) {
-    Box(
-      modifier =
-        Modifier
-          .size(38.dp)
-          .clip(RoundedCornerShape(12.dp))
-          .background(swatch.color),
-      contentAlignment = Alignment.Center,
-    ) {
-      if (isSelected) {
-        Icon(
-          imageVector = Icons.Rounded.Check,
-          contentDescription = stringResource(R.string.cd_check),
-          tint = Color.White,
-          modifier = Modifier.size(20.dp),
-        )
-      }
+    if (isSelected) {
+      Icon(
+        imageVector = Icons.Rounded.Check,
+        contentDescription = stringResource(R.string.cd_check),
+        tint = Color.White,
+        modifier = Modifier.size(22.dp),
+      )
     }
   }
 }

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,16 +25,14 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -133,36 +130,37 @@ fun BuilderScreen(viewModel: SiteToAppViewModel) {
       Column(
         modifier =
           Modifier
-            .widthIn(max = 560.dp)
+            .widthIn(max = 520.dp)
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
       ) {
-        // Header: Right = Logo + Persian title + English micro label, Left = Moon/Sun toggle
+        // Minimal Header matching reference: Right = Logo + title + spaced EN subtitle, Left = circular moon toggle
         Row(
-          modifier = Modifier.fillMaxWidth(),
+          modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.SpaceBetween,
         ) {
           Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
           ) {
             SiteToAppLogo(
-              size = 44.dp,
+              size = 38.dp,
               contentDescription = stringResource(R.string.cd_logo),
+              showShadow = false,
             )
             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
               Text(
                 text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
                 color = MaterialTheme.colorScheme.onBackground,
               )
               CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Text(
                   text = stringResource(R.string.app_subtitle_en),
-                  style = MaterialTheme.typography.labelSmall,
+                  style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 2.4.sp),
                   color = SiteToAppThemeTokens.colors.mutedText,
                 )
               }
@@ -170,7 +168,7 @@ fun BuilderScreen(viewModel: SiteToAppViewModel) {
           }
 
           Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = CircleShape,
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, SiteToAppThemeTokens.colors.cardBorder),
           ) {
@@ -183,27 +181,10 @@ fun BuilderScreen(viewModel: SiteToAppViewModel) {
                   if (state.isDarkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
                 contentDescription = stringResource(R.string.cd_toggle_theme),
                 tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(21.dp),
               )
             }
           }
-        }
-
-        // Hero block
-        Column(
-          modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Text(
-            text = stringResource(R.string.hero_title),
-            style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.onBackground,
-          )
-          Text(
-            text = stringResource(R.string.hero_subtitle),
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-            color = SiteToAppThemeTokens.colors.mutedText,
-          )
         }
 
         // Main Identity Card
@@ -229,137 +210,128 @@ fun BuilderScreen(viewModel: SiteToAppViewModel) {
           },
         )
 
-        // Collapsible advanced settings + Build CTA + Ready APK section
-        Column(
-          modifier = Modifier.fillMaxWidth(),
-          verticalArrangement = Arrangement.spacedBy(14.dp),
+        // Collapsible white "تنظیمات بیشتر +" button
+        AdvancedSettingsSection(
+          expanded = state.isSettingsExpanded,
+          fullscreen = state.fullscreen,
+          pullToRefresh = state.pullToRefresh,
+          allowExternalLinks = state.allowExternalLinks,
+          orientation = state.orientation,
+          onToggleExpanded = viewModel::toggleSettingsExpanded,
+          onFullscreenChanged = viewModel::onFullscreenChanged,
+          onPullToRefreshChanged = viewModel::onPullToRefreshChanged,
+          onAllowExternalLinksChanged = viewModel::onAllowExternalLinksChanged,
+          onOrientationSelected = viewModel::onOrientationSelected,
+        )
+
+        // Solid gold primary button "ساخت اپ" (clean centered text, matches reference)
+        Button(
+          onClick = {
+            focusManager.clearFocus()
+            viewModel.buildAppApk()
+          },
+          enabled = !state.isBuilding,
+          shape = RoundedCornerShape(20.dp),
+          colors =
+            ButtonDefaults.buttonColors(
+              containerColor = MaterialTheme.colorScheme.primary,
+              contentColor = MaterialTheme.colorScheme.onPrimary,
+              disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
+              disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
+            ),
+          elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
+          modifier = Modifier.fillMaxWidth().height(58.dp).testTag("build_app_button"),
         ) {
-          AdvancedSettingsSection(
-            expanded = state.isSettingsExpanded,
-            fullscreen = state.fullscreen,
-            pullToRefresh = state.pullToRefresh,
-            allowExternalLinks = state.allowExternalLinks,
-            orientation = state.orientation,
-            onToggleExpanded = viewModel::toggleSettingsExpanded,
-            onFullscreenChanged = viewModel::onFullscreenChanged,
-            onPullToRefreshChanged = viewModel::onPullToRefreshChanged,
-            onAllowExternalLinksChanged = viewModel::onAllowExternalLinksChanged,
-            onOrientationSelected = viewModel::onOrientationSelected,
-          )
-
-          // Big gold primary CTA
-          Button(
-            onClick = {
-              focusManager.clearFocus()
-              viewModel.buildAppApk()
-            },
-            enabled = !state.isBuilding,
-            shape = RoundedCornerShape(20.dp),
-            colors =
-              ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
-                disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
+          Text(
+            text =
+              stringResource(
+                if (state.isBuilding) R.string.btn_building else R.string.btn_build_app
               ),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp),
-            modifier = Modifier.fillMaxWidth().height(56.dp).testTag("build_app_button"),
-          ) {
-            Icon(
-              imageVector = Icons.Rounded.AutoAwesome,
-              contentDescription = null,
-              modifier = Modifier.size(20.dp),
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-              text =
-                stringResource(
-                  if (state.isBuilding) R.string.btn_building else R.string.btn_build_app
-                ),
-              style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-            )
-          }
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold),
+          )
+        }
 
-          // Progress bar while building APK
-          AnimatedVisibility(
-            visible = state.isBuilding,
-            enter = fadeIn(spring()) + expandVertically(spring()),
-            exit = fadeOut(tween(150)) + shrinkVertically(tween(180)),
+        // Progress bar while building APK
+        AnimatedVisibility(
+          visible = state.isBuilding,
+          enter = fadeIn(spring()) + expandVertically(spring()),
+          exit = fadeOut(tween(150)) + shrinkVertically(tween(180)),
+        ) {
+          Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
           ) {
-            Column(
-              modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-              verticalArrangement = Arrangement.spacedBy(8.dp),
-              horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-              LinearProgressIndicator(
-                progress = { animatedProgress },
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(6.dp)),
-                color = SiteToAppThemeTokens.colors.goldAccent,
-                trackColor = SiteToAppThemeTokens.colors.cardBorder,
-                strokeCap = StrokeCap.Round,
+            LinearProgressIndicator(
+              progress = { animatedProgress },
+              modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(6.dp)),
+              color = SiteToAppThemeTokens.colors.goldAccent,
+              trackColor = SiteToAppThemeTokens.colors.cardBorder,
+              strokeCap = StrokeCap.Round,
+            )
+            state.buildStepRes?.let { stepRes ->
+              Text(
+                text = stringResource(stepRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = SiteToAppThemeTokens.colors.mutedText,
+                textAlign = TextAlign.Center,
               )
-              state.buildStepRes?.let { stepRes ->
-                Text(
-                  text = stringResource(stepRes),
-                  style = MaterialTheme.typography.bodySmall,
-                  color = SiteToAppThemeTokens.colors.mutedText,
-                  textAlign = TextAlign.Center,
-                )
-              }
-            }
-          }
-
-          // Ready APK section (ONLY the APK file — nothing else)
-          val artifact = state.artifact
-          AnimatedVisibility(
-            visible = artifact != null && !state.isBuilding,
-            enter = fadeIn(spring()) + expandVertically(spring()),
-            exit = fadeOut(tween(150)) + shrinkVertically(tween(150)),
-          ) {
-            if (artifact != null) {
-              Column(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-              ) {
-                Text(
-                  text = stringResource(R.string.build_ready_format, artifact.sizeKb),
-                  style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                  color = SiteToAppThemeTokens.colors.success,
-                  textAlign = TextAlign.Center,
-                  modifier = Modifier.testTag("build_ready_label"),
-                )
-
-                OutlinedButton(
-                  onClick = { saveApkLauncher.launch(artifact.fileName) },
-                  shape = RoundedCornerShape(18.dp),
-                  border = BorderStroke(1.2.dp, SiteToAppThemeTokens.colors.goldAccent),
-                  modifier =
-                    Modifier.fillMaxWidth().height(52.dp).testTag("save_package_button"),
-                ) {
-                  Icon(
-                    imageVector = Icons.Outlined.Download,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(19.dp),
-                  )
-                  Spacer(modifier = Modifier.width(8.dp))
-                  Text(
-                    text = stringResource(R.string.btn_save_package),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                  )
-                }
-              }
             }
           }
         }
 
+        // Status line directly beneath "ساخت اپ" (matches reference frames 00:01 & 00:03)
+        val artifact = state.artifact
+        if (!state.isBuilding) {
+          Text(
+            text =
+              if (artifact != null) {
+                stringResource(R.string.build_ready_format, artifact.sizeKb)
+              } else {
+                stringResource(R.string.status_offline_on_device)
+              },
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+            color =
+              if (artifact != null) {
+                SiteToAppThemeTokens.colors.success
+              } else {
+                SiteToAppThemeTokens.colors.mutedText
+              },
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().testTag("build_ready_label"),
+          )
+        }
+
+        // Full-width white button "ذخیرهٔ فایل نصب" (matches reference frames 00:00, 00:02-00:04)
+        OutlinedButton(
+          onClick = {
+            if (artifact != null) {
+              saveApkLauncher.launch(artifact.fileName)
+            }
+          },
+          enabled = artifact != null && !state.isBuilding,
+          shape = RoundedCornerShape(20.dp),
+          border = BorderStroke(1.dp, SiteToAppThemeTokens.colors.cardBorder),
+          colors =
+            ButtonDefaults.outlinedButtonColors(
+              containerColor = MaterialTheme.colorScheme.surface,
+              contentColor = MaterialTheme.colorScheme.onSurface,
+              disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
+              disabledContentColor = SiteToAppThemeTokens.colors.mutedText,
+            ),
+          modifier = Modifier.fillMaxWidth().height(54.dp).testTag("save_package_button"),
+        ) {
+          Text(
+            text = stringResource(R.string.btn_save_package),
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+          )
+        }
+
         // Centered footer notes
         Column(
-          modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 14.dp),
+          modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 12.dp),
           horizontalAlignment = Alignment.CenterHorizontally,
-          verticalArrangement = Arrangement.spacedBy(4.dp),
+          verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
           Text(
             text = stringResource(R.string.footer_internet_required),

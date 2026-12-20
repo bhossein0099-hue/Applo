@@ -43,7 +43,7 @@ class ApkBuilder(private val context: Context) {
       exportDir.listFiles()?.filter { it.isFile }?.forEach { it.delete() }
 
       val slug = config.identity.packageName.substringAfterLast('.').ifEmpty { "webapp" }
-      val fileName = "$slug-v${config.identity.versionCode}.apk"
+      val fileName = "app.site.$slug.apk"
       val outFile = File(exportDir, fileName)
 
       onProgress(0.42f, R.string.build_step_icons)
