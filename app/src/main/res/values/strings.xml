@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">تبدیل سایت به اپلیکیشن</string>
+    <string name="app_subtitle_en">SITE TO APP</string>
+    <string name="splash_credit">Made by Hossein Barahimi</string>
+
+    <string name="hero_title">از سایت، اپ بساز</string>
+    <string name="hero_subtitle">لینک سایتت را وارد کن؛ فایل نصبش را بساز.</string>
+
+    <string name="card_identity_title">هویت اپ شما</string>
+    <string name="card_identity_subtitle">نام، آیکون و رنگ دلخواه</string>
+
+    <string name="label_app_name">نام اپ</string>
+    <string name="placeholder_app_name">مثلاً فروشگاه من</string>
+    <string name="error_app_name_empty">لطفاً نام اپ را وارد کنید.</string>
+
+    <string name="label_site_url">آدرس سایت</string>
+    <string name="placeholder_site_url">https://example.com</string>
+    <string name="error_site_url_empty">لطفاً آدرس سایت را وارد کنید.</string>
+    <string name="error_site_url_invalid">آدرس سایت معتبر نیست. مثل https://example.com</string>
+
+    <string name="btn_choose_icon">انتخاب آیکون</string>
+    <string name="btn_remove_icon">حذف آیکون</string>
+    <string name="label_output_color">رنگ اپ خروجی</string>
+
+    <string name="btn_more_settings_closed">تنظیمات بیشتر +</string>
+    <string name="btn_more_settings_open">تنظیمات بیشتر −</string>
+
+    <string name="setting_fullscreen">تمام‌صفحه</string>
+    <string name="setting_fullscreen_desc">مخفی کردن نوار وضعیت برای نمایش وسیع‌تر</string>
+    <string name="setting_pull_to_refresh">کشیدن برای تازه‌سازی</string>
+    <string name="setting_pull_to_refresh_desc">بارگذاری مجدد صفحه با کشیدن به پایین</string>
+    <string name="setting_external_links">اجازهٔ لینک‌های خارجی</string>
+    <string name="setting_external_links_desc">باز کردن دامنه‌های دیگر در مرورگر دستگاه</string>
+    <string name="setting_orientation">جهت صفحه</string>
+    <string name="orientation_auto">خودکار</string>
+    <string name="orientation_portrait">عمودی</string>
+    <string name="orientation_landscape">افقی</string>
+
+    <string name="btn_build_app">ساخت اپ</string>
+    <string name="btn_building">در حال ساخت…</string>
+    <string name="build_step_prepare">در حال آماده‌سازی ساختار پروژه…</string>
+    <string name="build_step_icons">در حال تولید آیکون‌ها و منابع…</string>
+    <string name="build_step_code">در حال نوشتن کد کاتلین و فونت وزیرمتن…</string>
+    <string name="build_step_zip">در حال فشرده‌سازی فایل پروژه…</string>
+
+    <string name="build_ready_format">آماده است • %d کیلوبایت</string>
+    <string name="btn_save_package">ذخیرهٔ فایل نصب</string>
+    <string name="btn_share_package">اشتراک‌گذاری</string>
+    <string name="btn_build_guide">راهنمای تبدیل به APK</string>
+
+    <string name="saved_success">فایل پروژه با موفقیت ذخیره شد.</string>
+    <string name="saved_error">ذخیرهٔ فایل ناموفق بود. دوباره تلاش کنید.</string>
+    <string name="icon_error">خواندن تصویر انتخاب‌شده ممکن نشد.</string>
+    <string name="build_error">خطا در ساخت پروژه رخ داد. دوباره تلاش کنید.</string>
+
+    <string name="footer_internet_required">برای نمایش محتوای سایت اینترنت لازم است</string>
+    <string name="footer_keep_data">برای آپدیت اپ‌های خروجی، داده‌های این برنامه را پاک نکنید</string>
+
+    <string name="guide_title">راهنمای ساخت فایل APK</string>
+    <string name="guide_intro">فایل ZIP ذخیره‌شده شامل یک پروژهٔ کامل اندروید (Kotlin + WebView) با فونت وزیرمتن، آیکون اختصاصی و رنگ انتخابی شماست.</string>
+    <string name="guide_android_studio_title">روش اول: Android Studio</string>
+    <string name="guide_android_studio_steps">۱. فایل ZIP را از حالت فشرده خارج کنید.\n۲. در Android Studio گزینهٔ Open را بزنید و پوشهٔ پروژه را انتخاب کنید.\n۳. منتظر بمانید Gradle همگام‌سازی شود.\n۴. از منوی Build گزینهٔ Generate Signed APK یا Build APK(s) را بزنید.</string>
+    <string name="guide_github_title">روش دوم: GitHub Actions (بدون نصب نرم‌افزار)</string>
+    <string name="guide_github_steps">۱. یک مخزن (Repository) جدید در GitHub بسازید و فایل‌های پروژه را آپلود کنید.\n۲. تب Actions را باز کنید؛ فایل build-apk.yml از قبل در پروژه قرار دارد.\n۳. پس از پایان اجرا، فایل APK را از بخش Artifacts دانلود کنید.</string>
+    <string name="guide_close">متوجه شدم</string>
+
+    <string name="cd_logo">نشان تبدیل سایت به اپلیکیشن</string>
+    <string name="cd_toggle_theme">تغییر حالت روشن و تاریک</string>
+    <string name="cd_icon_preview">پیش‌نمایش آیکون اپ</string>
+    <string name="cd_swatch_obsidian">رنگ مشکی زغالی</string>
+    <string name="cd_swatch_slate">رنگ آبی سرمه‌ای</string>
+    <string name="cd_swatch_forest">رنگ سبز جنگلی</string>
+    <string name="cd_swatch_gold">رنگ طلایی گرم</string>
+    <string name="cd_selected">انتخاب شده</string>
+    <string name="cd_clear_icon">بازگشت به آیکون پیش‌فرض</string>
+    <string name="cd_check">تأیید</string>
+    <string name="share_chooser_title">اشتراک‌گذاری فایل پروژه</string>
+</resources>

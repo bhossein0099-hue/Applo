@@ -1,11 +1,11 @@
-<div align="center">
+# تبدیل سایت به اپلیکیشن (Site To App)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+این مخزن شامل **سورس‌کد کامل اپلیکیشن اندروید (Kotlin + Jetpack Compose)** است. به همین دلیل در صفحهٔ اصلی گیت‌هاب فقط فایل‌های کد و مستندات نمایش داده می‌شوند و فایل نصب (`APK`) باید ساخته شود.
 
-  <h1>Built with AI Studio</h2>
+## دانلود فایل APK بدون کامپیوتر (مستقیم از گوشی)
 
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+1. در همین صفحهٔ گیت‌هاب وارد تب **Actions** شوید.
+2. روی آخرین اجرای **Build Android APK** بزنید (اگر خودکار شروع نشده بود، روی دکمهٔ **Run workflow** بزنید).
+3. پس از چند دقیقه که تیک سبز نمایش داده شد، صفحه را به پایین اسکرول کنید.
+4. از بخش **Artifacts** روی **SiteToApp-APK** بزنید تا فایل ZIP دانلود شود.
+5. فایل ZIP را باز کنید و `app-debug.apk` را روی گوشی اندرویدی خود نصب کنید.
