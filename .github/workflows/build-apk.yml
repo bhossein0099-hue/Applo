@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -63,11 +66,23 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk SiteToApp.apk
 
-      - name: Upload APK
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: SiteToApp-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: SiteToApp.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: تبدیل سایت به اپلیکیشن (آخرین نسخه)
+          body: فایل نصب مستقیم اپلیکیشن اندروید (APK). کافی است `SiteToApp.apk` را دانلود و روی گوشی نصب کنید.
+          files: SiteToApp.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
