@@ -32,6 +32,7 @@ class ApkBuilder(private val context: Context) {
   suspend fun buildApk(
     config: BuildConfigInput,
     customIconBitmap: Bitmap?,
+    cropZoom: Float = 1f,
     onProgress: suspend (progress: Float, stepRes: Int) -> Unit,
   ): BuildArtifact =
     withContext(Dispatchers.IO) {
@@ -49,7 +50,7 @@ class ApkBuilder(private val context: Context) {
       onProgress(0.42f, R.string.build_step_icons)
       val iconMaster =
         if (customIconBitmap != null) {
-          centerCropSquare(customIconBitmap, 512)
+          centerCropSquare(customIconBitmap, 512, cropZoom)
         } else {
           renderDefaultIconBitmap(config.appName, config.swatch.hex, 512)
         }
@@ -201,12 +202,14 @@ class ApkBuilder(private val context: Context) {
     return bmp
   }
 
-  private fun centerCropSquare(source: Bitmap, targetSize: Int): Bitmap {
-    val side = minOf(source.width, source.height)
-    val x = (source.width - side) / 2
-    val y = (source.height - side) / 2
+  private fun centerCropSquare(source: Bitmap, targetSize: Int, zoom: Float = 1f): Bitmap {
+    val safeZoom = zoom.coerceIn(1f, 2.5f)
+    val baseSide = minOf(source.width, source.height)
+    val side = (baseSide / safeZoom).toInt().coerceAtLeast(1)
+    val x = ((source.width - side) / 2).coerceAtLeast(0)
+    val y = ((source.height - side) / 2).coerceAtLeast(0)
     val square =
-      if (source.width == side && source.height == side) {
+      if (source.width == side && source.height == side && x == 0 && y == 0) {
         source
       } else {
         Bitmap.createBitmap(source, x, y, side, side)

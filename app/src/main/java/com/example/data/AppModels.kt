@@ -18,7 +18,12 @@ enum class AppThemeSwatch(
   CHARCOAL(hex = "#25272B", color = SwatchCharcoal, labelRes = R.string.cd_swatch_obsidian),
   SLATE(hex = "#3F4A6B", color = SwatchSlate, labelRes = R.string.cd_swatch_slate),
   FOREST(hex = "#1F3A2F", color = SwatchForest, labelRes = R.string.cd_swatch_forest),
-  GOLD(hex = "#B89A64", color = SwatchGold, labelRes = R.string.cd_swatch_gold),
+  GOLD(hex = "#B89A64", color = SwatchGold, labelRes = R.string.cd_swatch_gold);
+
+  companion object {
+    fun fromHex(hex: String): AppThemeSwatch =
+      entries.firstOrNull { it.hex.equals(hex, ignoreCase = true) } ?: CHARCOAL
+  }
 }
 
 enum class ScreenOrientation(
@@ -27,7 +32,12 @@ enum class ScreenOrientation(
 ) {
   AUTO(manifestValue = "unspecified", labelRes = R.string.orientation_auto),
   PORTRAIT(manifestValue = "portrait", labelRes = R.string.orientation_portrait),
-  LANDSCAPE(manifestValue = "landscape", labelRes = R.string.orientation_landscape),
+  LANDSCAPE(manifestValue = "landscape", labelRes = R.string.orientation_landscape);
+
+  companion object {
+    fun fromName(name: String): ScreenOrientation =
+      entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: PORTRAIT
+  }
 }
 
 @Immutable
@@ -59,3 +69,20 @@ data class BuildArtifact(
   val sizeKb: Long
     get() = (sizeBytes / 1024L).coerceAtLeast(1L)
 }
+
+@Immutable
+data class BuildHistoryItem(
+  val id: String,
+  val appName: String,
+  val siteUrl: String,
+  val swatchHex: String,
+  val packageName: String,
+  val versionCode: Int,
+  val fileName: String,
+  val sizeKb: Long,
+  val timestampMillis: Long,
+  val fullscreen: Boolean,
+  val pullToRefresh: Boolean,
+  val allowExternalLinks: Boolean,
+  val orientationName: String,
+)

@@ -1,6 +1,6 @@
 {
   "name": "تبدیل سایت به اپلیکیشن",
-  "description": "ابزار ساخت پروژهٔ اندروید (WebView کاتلین) از آدرس وب‌سایت با خروجی ZIP و راهنمای کامپایل APK",
+  "description": "ابزار ساخت و امضای مستقیم فایل APK از وب‌سایت‌های مجاز روی گوشی، آماده انتشار در مایکت",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

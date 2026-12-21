@@ -25,9 +25,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.rounded.Check
@@ -45,11 +48,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -85,6 +92,8 @@ fun IdentityCard(
   onSwatchSelected: (AppThemeSwatch) -> Unit,
   onUrlDone: () -> Unit,
   modifier: Modifier = Modifier,
+  iconCropZoom: Float = 1f,
+  onIconPreviewClick: () -> Unit = {},
 ) {
   val animatedSwatchColor by
     animateColorAsState(
@@ -92,6 +101,9 @@ fun IdentityCard(
       animationSpec = tween(durationMillis = 240),
       label = "swatchColor",
     )
+  val scope = rememberCoroutineScope()
+  val appNameBringIntoView = remember { BringIntoViewRequester() }
+  val siteUrlBringIntoView = remember { BringIntoViewRequester() }
 
   Surface(
     modifier = modifier.fillMaxWidth(),
@@ -132,7 +144,18 @@ fun IdentityCard(
               .size(64.dp)
               .clip(RoundedCornerShape(18.dp))
               .background(animatedSwatchColor)
-              .semantics { contentDescription = previewDesc },
+              .then(
+                if (customIconBitmap != null) {
+                  Modifier.clickable(
+                    role = Role.Button,
+                    onClick = onIconPreviewClick,
+                  )
+                } else {
+                  Modifier
+                }
+              )
+              .semantics { contentDescription = previewDesc }
+              .testTag("icon_preview_box"),
           contentAlignment = Alignment.Center,
         ) {
           AnimatedContent(
@@ -149,7 +172,10 @@ fun IdentityCard(
                   bitmap = bitmap.asImageBitmap(),
                   contentDescription = previewDesc,
                   contentScale = ContentScale.Crop,
-                  modifier = Modifier.fillMaxSize(),
+                  modifier =
+                    Modifier
+                      .fillMaxSize()
+                      .graphicsLayer(scaleX = iconCropZoom, scaleY = iconCropZoom),
                 )
               }
               hasName -> {
@@ -202,7 +228,19 @@ fun IdentityCard(
           shape = RoundedCornerShape(18.dp),
           colors = fieldColors(),
           keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-          modifier = Modifier.fillMaxWidth().testTag("app_name_input"),
+          modifier =
+            Modifier
+              .fillMaxWidth()
+              .bringIntoViewRequester(appNameBringIntoView)
+              .onFocusEvent { focusState ->
+                if (focusState.isFocused) {
+                  scope.launch {
+                    delay(300)
+                    appNameBringIntoView.bringIntoView()
+                  }
+                }
+              }
+              .testTag("app_name_input"),
         )
       }
 
@@ -228,16 +266,31 @@ fun IdentityCard(
             singleLine = true,
             isError = siteUrlErrorRes != null,
             supportingText =
-              siteUrlErrorRes?.let { resId ->
-                {
-                  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    Text(
-                      text = stringResource(resId),
-                      style = MaterialTheme.typography.bodySmall,
-                      modifier = Modifier.fillMaxWidth(),
-                    )
+              when {
+                siteUrlErrorRes != null -> {
+                  {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                      Text(
+                        text = stringResource(siteUrlErrorRes),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.fillMaxWidth(),
+                      )
+                    }
                   }
                 }
+                siteUrl.trim().startsWith("http://", ignoreCase = true) -> {
+                  {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                      Text(
+                        text = stringResource(R.string.warning_http_only),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SiteToAppThemeTokens.colors.goldAccent,
+                        modifier = Modifier.fillMaxWidth(),
+                      )
+                    }
+                  }
+                }
+                else -> null
               },
             shape = RoundedCornerShape(18.dp),
             colors = fieldColors(),
@@ -247,7 +300,19 @@ fun IdentityCard(
                 imeAction = ImeAction.Done,
               ),
             keyboardActions = KeyboardActions(onDone = { onUrlDone() }),
-            modifier = Modifier.fillMaxWidth().testTag("site_url_input"),
+            modifier =
+              Modifier
+                .fillMaxWidth()
+                .bringIntoViewRequester(siteUrlBringIntoView)
+                .onFocusEvent { focusState ->
+                  if (focusState.isFocused) {
+                    scope.launch {
+                      delay(300)
+                      siteUrlBringIntoView.bringIntoView()
+                    }
+                  }
+                }
+                .testTag("site_url_input"),
           )
         }
       }

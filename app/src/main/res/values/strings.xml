@@ -3,9 +3,9 @@
     <string name="app_name">تبدیل سایت به اپلیکیشن</string>
     <string name="app_subtitle_en">SITE TO APP</string>
     <string name="splash_credit">Made by Hossein Barahimi</string>
-
-    <string name="hero_title">از سایت، اپ بساز</string>
-    <string name="hero_subtitle">لینک سایتت را وارد کن؛ فایل نصبش را بساز.</string>
+    <string name="app_version_display">نسخه 1.0.0</string>
+    <string name="developer_name">Hossein Barahimi</string>
+    <string name="support_email">bhossein0099@gmail.com</string>
 
     <string name="card_identity_title">هویت اپ شما</string>
     <string name="card_identity_subtitle">نام، آیکون و رنگ دلخواه</string>
@@ -13,14 +13,16 @@
     <string name="label_app_name">نام اپ</string>
     <string name="placeholder_app_name">مثلاً فروشگاه من</string>
     <string name="error_app_name_empty">لطفاً نام اپ را وارد کنید.</string>
+    <string name="error_app_name_short">نام اپ باید حداقل ۲ کاراکتر معتبر داشته باشد.</string>
+    <string name="error_misleading_app">نام یا آدرس انتخاب‌شده شبیه سرویس‌های بانکی یا پرداخت است. ساخت اپلیکیشن‌های مشابه یا بدون مجوز مجاز نیست.</string>
 
     <string name="label_site_url">آدرس سایت</string>
     <string name="placeholder_site_url">https://example.com</string>
     <string name="error_site_url_empty">لطفاً آدرس سایت را وارد کنید.</string>
     <string name="error_site_url_invalid">آدرس سایت معتبر نیست. مثل https://example.com</string>
+    <string name="warning_http_only">توجه: برای امنیت بیشتر، بهتر است از آدرس HTTPS استفاده کنید.</string>
 
     <string name="btn_choose_icon">انتخاب آیکون</string>
-    <string name="btn_remove_icon">حذف آیکون</string>
     <string name="label_output_color">رنگ اپ خروجی</string>
 
     <string name="btn_more_settings_closed">تنظیمات بیشتر +</string>
@@ -52,18 +54,83 @@
     <string name="saved_error">ذخیرهٔ فایل APK ناموفق بود. دوباره تلاش کنید.</string>
     <string name="icon_error">خواندن تصویر انتخاب‌شده ممکن نشد.</string>
     <string name="build_error">خطا در ساخت فایل APK رخ داد. دوباره تلاش کنید.</string>
+    <string name="offline_banner_notice">در حال حاضر اینترنت گوشی قطع است؛ ساخت APK همچنان آفلاین انجام می‌شود.</string>
 
     <string name="footer_internet_required">برای نمایش محتوای سایت اینترنت لازم است</string>
     <string name="footer_keep_data">برای آپدیت اپ‌های خروجی، داده‌های این برنامه را پاک نکنید</string>
 
-    <string name="guide_title">راهنمای ساخت فایل APK</string>
-    <string name="guide_intro">فایل ZIP ذخیره‌شده شامل یک پروژهٔ کامل اندروید (Kotlin + WebView) با فونت وزیرمتن، آیکون اختصاصی و رنگ انتخابی شماست.</string>
-    <string name="guide_android_studio_title">روش اول: Android Studio</string>
-    <string name="guide_android_studio_steps">۱. فایل ZIP را از حالت فشرده خارج کنید.\n۲. در Android Studio گزینهٔ Open را بزنید و پوشهٔ پروژه را انتخاب کنید.\n۳. منتظر بمانید Gradle همگام‌سازی شود.\n۴. از منوی Build گزینهٔ Generate Signed APK یا Build APK(s) را بزنید.</string>
-    <string name="guide_github_title">روش دوم: GitHub Actions (بدون نصب نرم‌افزار)</string>
-    <string name="guide_github_steps">۱. یک مخزن (Repository) جدید در GitHub بسازید و فایل‌های پروژه را آپلود کنید.\n۲. تب Actions را باز کنید؛ فایل build-apk.yml از قبل در پروژه قرار دارد.\n۳. پس از پایان اجرا، فایل APK را از بخش Artifacts دانلود کنید.</string>
-    <string name="guide_close">متوجه شدم</string>
+    <!-- One-time ownership confirmation -->
+    <string name="consent_dialog_title">تأیید مالکیت سایت</string>
+    <string name="consent_dialog_desc">لطفاً پیش از ساخت اولین اپلیکیشن، این تعهد را تأیید کنید. ساخت اپلیکیشن از سایت‌های بدون مجوز، بانکی یا گمراه‌کننده ممنوع است.</string>
+    <string name="consent_checkbox_label">تأیید می‌کنم مالک این سایت هستم یا اجازهٔ استفاده دارم</string>
+    <string name="consent_confirm_btn">تأیید و ساخت اپ</string>
+    <string name="consent_cancel_btn">انصراف</string>
 
+    <!-- Icon crop dialog -->
+    <string name="crop_dialog_title">برش و پیش‌نمایش آیکون</string>
+    <string name="crop_zoom_label">بزرگ‌نمایی برش</string>
+    <string name="crop_preview_square">مربعی</string>
+    <string name="crop_preview_round">دایره‌ای</string>
+    <string name="crop_done">اعمال</string>
+
+    <!-- Secondary navigation links -->
+    <string name="nav_history">تاریخچه</string>
+    <string name="nav_help">راهنما</string>
+    <string name="nav_about">درباره برنامه</string>
+    <string name="nav_privacy">حریم خصوصی</string>
+    <string name="nav_terms">شرایط استفاده</string>
+    <string name="cd_back">بازگشت</string>
+
+    <!-- History page -->
+    <string name="history_title">تاریخچهٔ اپ‌های ساخته‌شده</string>
+    <string name="history_empty_title">هنوز اپلیکیشنی ساخته نشده است</string>
+    <string name="history_empty_desc">پس از ساخت اولین اپ، مشخصات آن برای دسترسی و آپدیت سریع‌تر اینجا ذخیره می‌شود.</string>
+    <string name="history_load_btn">بارگذاری</string>
+    <string name="history_clear_all">پاک‌سازی تاریخچه</string>
+    <string name="history_version_format">نسخهٔ %d • %d کیلوبایت</string>
+    <string name="history_loaded_notice">اطلاعات اپ در فرم بارگذاری شد.</string>
+
+    <!-- Help page -->
+    <string name="help_title">راهنمای استفاده</string>
+    <string name="help_section_1_title">۱. ساخت سریع اپلیکیشن</string>
+    <string name="help_section_1_body">نام اپ و آدرس دقیق سایت خود را وارد کنید، در صورت تمایل آیکون و رنگ دلخواه را انتخاب نمایید و روی «ساخت اپ» بزنید. فایل APK مستقیماً روی گوشی ساخته و امضا می‌شود.</string>
+    <string name="help_section_2_title">۲. آپدیت کردن اپ‌های قبلی</string>
+    <string name="help_section_2_body">این برنامه کلید امضا و شناسهٔ بستهٔ هر سایت را به‌صورت محلی روی گوشی نگه می‌دارد؛ بنابراین با ساخت دوبارهٔ همان سایت (بدون پاک کردن داده‌های این برنامه) نسخهٔ جدید روی نسخهٔ قبلی نصب و آپدیت می‌شود.</string>
+    <string name="help_section_3_title">۳. برش و پیش‌نمایش آیکون</string>
+    <string name="help_section_3_body">پس از انتخاب عکس، می‌توانید روی پیش‌نمایش آیکون بزنید تا میزان بزرگ‌نمایی و ظاهر مربعی یا دایره‌ای آن را تنظیم کنید.</string>
+    <string name="help_section_4_title">۴. نکات اتصال و امنیت</string>
+    <string name="help_section_4_body">ساخت فایل APK بدون اینترنت هم انجام می‌شود، اما برای نمایش محتوای سایت داخل اپ خروجی اتصال اینترنت لازم است. توصیه می‌شود همیشه از آدرس HTTPS استفاده کنید.</string>
+
+    <!-- About page -->
+    <string name="about_title">درباره برنامه</string>
+    <string name="about_summary">«تبدیل سایت به اپلیکیشن» ابزاری ساده و امن برای تبدیل وب‌سایت‌هایی است که مالکیت یا مجوز استفاده از آن‌ها را دارید به یک اپلیکیشن اندروید (APK) با آیکون، نام و رنگ اختصاصی، بدون نیاز به کامپیوتر یا سرور واسط.</string>
+    <string name="about_label_version">نسخه</string>
+    <string name="about_label_developer">توسعه‌دهنده</string>
+    <string name="about_label_email">ایمیل پشتیبانی</string>
+    <string name="about_label_package">شناسه بسته</string>
+    <string name="about_package_value">com.hosseinbarahimi.sitetoapp</string>
+
+    <!-- Privacy Policy page -->
+    <string name="privacy_title">حریم خصوصی</string>
+    <string name="privacy_body_1_title">عدم جمع‌آوری اطلاعات شخصی</string>
+    <string name="privacy_body_1_text">این اپلیکیشن هیچ‌گونه اطلاعات شخصی، نام، ایمیل، موقعیت مکانی، مخاطبین، پیامک یا فایل‌های گوشی شما را جمع‌آوری، ذخیره یا به هیچ سروری ارسال نمی‌کند.</string>
+    <string name="privacy_body_2_title">پردازش کاملاً محلی روی دستگاه</string>
+    <string name="privacy_body_2_text">تمام مراحل ساخت و امضای فایل APK، تنظیمات ظاهری، تاریخچهٔ ساخت‌ها و کلید امضای اختصاصی شما صرفاً روی حافظهٔ داخلی گوشی انجام و نگهداری می‌شود.</string>
+    <string name="privacy_body_3_title">مجوزها و ذخیره‌سازی امن</string>
+    <string name="privacy_body_3_text">تنها مجوزهای برنامه INTERNET و ACCESS_NETWORK_STATE هستند. هیچ تبلیغ، ابزار تحلیل (Analytics) یا ردیابی در برنامه وجود ندارد و فایل APK فقط از طریق انتخابگر رسمی فایل سیستم (Storage Access Framework) ذخیره می‌شود.</string>
+    <string name="privacy_body_4_title">پشتیبان‌گیری و تماس</string>
+    <string name="privacy_body_4_text">قابلیت پشتیبان‌گیری ابری (allowBackup) غیرفعال است تا کلید امضا و تاریخچهٔ شما از گوشی خارج نشود. برای پرسش‌های مرتبط با حریم خصوصی با ایمیل bhossein0099@gmail.com تماس بگیرید.</string>
+
+    <!-- Terms of Use page -->
+    <string name="terms_title">شرایط استفاده</string>
+    <string name="terms_body_1_title">مالکیت و مجوز وب‌سایت</string>
+    <string name="terms_body_1_text">کاربر متعهد می‌شود تنها از وب‌سایت‌هایی اپلیکیشن بسازد که مالک قانونی آن‌هاست یا اجازهٔ رسمی و مکتوب استفاده از آن‌ها را دارد.</string>
+    <string name="terms_body_2_title">ممنوعیت جعل هویت و سوءاستفاده</string>
+    <string name="terms_body_2_text">ساخت اپلیکیشن‌های مشابه بانک‌ها، درگاه‌های پرداخت، سرویس‌های دولتی، صفحات فیشینگ یا محتوای غیرقانونی و نقض‌کنندهٔ حقوق مالکیت معنوی اکیداً ممنوع است.</string>
+    <string name="terms_body_3_title">مسئولیت محتوا و انتشار</string>
+    <string name="terms_body_3_text">مسئولیت محتوا، رعایت قوانین و نحوهٔ استفاده یا انتشار اپلیکیشن‌های خروجی تماماً بر عهدهٔ کاربر سازنده است و توسعه‌دهنده هیچ دسترسی به محتوای سایت‌های واردشده ندارد.</string>
+
+    <!-- Content descriptions -->
     <string name="cd_logo">نشان تبدیل سایت به اپلیکیشن</string>
     <string name="cd_toggle_theme">تغییر حالت روشن و تاریک</string>
     <string name="cd_icon_preview">پیش‌نمایش آیکون اپ</string>
@@ -73,6 +140,6 @@
     <string name="cd_swatch_gold">رنگ طلایی گرم</string>
     <string name="cd_selected">انتخاب شده</string>
     <string name="cd_clear_icon">بازگشت به آیکون پیش‌فرض</string>
+    <string name="cd_delete_item">حذف از تاریخچه</string>
     <string name="cd_check">تأیید</string>
-    <string name="share_chooser_title">اشتراک‌گذاری فایل پروژه</string>
 </resources>
